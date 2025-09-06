@@ -1,6 +1,7 @@
 type Profile = {
   name: string;
   email: string;
+  website: string;
   role: string;
   location: string;
   github: string;
@@ -14,7 +15,8 @@ type Profile = {
 export const profile: Profile = {
   name: "John Doe",
   email: "john@johndoe.com",
-  role: "Front-end Developer",
-  github: "https://github.com/alexastagr",
-  location: "Athens Greece",
+  website: "https://website.com",
+  role: "Full-Stack Developer",
+  github: "github.com/johndoe",
+  location: "Austin, TX",
 };
