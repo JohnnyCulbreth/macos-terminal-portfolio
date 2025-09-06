@@ -7,6 +7,7 @@ An interactive macOS-inspired portfolio theme for Astro, featuring an AI-powered
 ## Features
 
 - OpenAI-powered terminal chat
+- Draggable Terminal Window
 - Dynamic rotating wallpapers
 - Responsive macOS-style dock
 - Built-in SEO optimization
