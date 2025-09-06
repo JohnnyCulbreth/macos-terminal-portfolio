@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import Draggable from "react-draggable";
 import { FaRegFolderClosed } from "react-icons/fa6";
+import { profile } from "../../profile";
 
 type Message = {
   role: "system" | "user" | "assistant";
@@ -67,12 +68,11 @@ export default function MacTerminal() {
   // Customize this welcome message with your information
   const welcomeMessage = `Welcome to My Portfolio
 
-Name: John Doe
-Role: Full Stack Developer
-Location: Austin, TX
-
-Contact: john@johndoe.com
-GitHub: github.com/johndoe
+Name: ${profile.name}
+Role: ${profile.role}
+Location: ${profile.location}
+Contact: ${profile.email}
+GitHub: ${profile.github}
 
 Ask me anything!
 `;
