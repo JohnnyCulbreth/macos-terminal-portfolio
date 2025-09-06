@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { FaRegFolderClosed } from "react-icons/fa6";
 // draggable library
 import Draggable from "react-draggable";
@@ -27,6 +27,7 @@ export default function MacTerminal() {
     input: "",
   });
   const [isTyping, setIsTyping] = useState(false);
+  const [isMaximized, setIsMaximized] = useState<boolean>(false);
   const [placeholder, setPlaceholder] = useState("");
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -63,6 +64,11 @@ export default function MacTerminal() {
 
     return () => clearTimeout(timeout);
   }, [placeholder, isDeleting, currentPlaceholderIndex]);
+
+  // toggle maximized
+  const toggleMax = (): void => {
+    setIsMaximized(!isMaximized);
+  };
 
   // Customize this welcome message with your information
   const welcomeMessage = `Welcome to My Portfolio
@@ -196,8 +202,16 @@ If a question is unrelated to my work or portfolio, say: "That's outside my area
 
   return (
     <Draggable nodeRef={terminalNodeRef} cancel=".content">
-      <div ref={terminalNodeRef} className="bg-black/75 w-[600px] h-[400px] rounded-lg overflow-hidden shadow-lg mx-4 sm:mx-0">
-        <div className="bg-gray-800 h-6 flex items-center space-x-2 px-4 cursor-grab">
+      <div
+        ref={terminalNodeRef}
+        className={`bg-black/75 ${
+          isMaximized ? "w-full h-full absolute top-0 left-0" : "w-[900px] h-[450px]"
+        } rounded-lg overflow-hidden shadow-lg mx-4 sm:mx-0`}
+      >
+        <div
+          onDoubleClick={toggleMax}
+          className="bg-gray-800 h-6 flex items-center space-x-2 px-4 cursor-grab"
+        >
           <div className="w-3 h-3 rounded-full bg-red-500"></div>
           <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
           <div className="w-3 h-3 rounded-full bg-green-500"></div>
@@ -206,8 +220,8 @@ If a question is unrelated to my work or portfolio, say: "That's outside my area
             johndoe.com ⸺ zsh
           </span>
         </div>
-        <div className="p-4 text-gray-200 content font-mono text-xs h-[calc(400px-1.5rem)] flex flex-col">
-          <div className="flex-1 overflow-y-auto">
+        <div className="p-4 z-100 text-gray-200 content font-mono text-sm h-[calc(400px-1.5rem)] flex flex-col">
+          <div className="flex-1 overflow-y-auto ">
             {chatHistory.messages.map((msg, index) => (
               <div key={index} className="mb-2">
                 {msg.role === "user" ? (
