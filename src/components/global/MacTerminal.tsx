@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { FaRegFolderClosed } from 'react-icons/fa6';
+import { userConfig } from '../../config/index';
+import DraggableWindow from './DraggableWindow';
 
 type Message = {
   role: 'system' | 'user' | 'assistant';
@@ -11,16 +12,28 @@ type ChatHistory = {
   input: string;
 };
 
+interface MacTerminalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
 // Customize these placeholder messages for the input field
 const PLACEHOLDER_MESSAGES = [
   'Type your question...',
-  'How old are you?',
   'What are your skills?',
   'Where are you located?',
   'What projects have you worked on?',
 ];
 
-export default function MacTerminal() {
+export default function MacTerminal({ isOpen, onClose }: MacTerminalProps) {
+  const currentDate = new Date();
+  const formattedDate = currentDate.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const computedAge = currentDate.getFullYear() - userConfig.yearOfBirth;
+
   const [chatHistory, setChatHistory] = useState<ChatHistory>({
     messages: [],
     input: '',
@@ -65,58 +78,61 @@ export default function MacTerminal() {
   // Customize this welcome message with your information
   const welcomeMessage = `Welcome to My Portfolio
 
-Name: John Doe
-Role: Full Stack Developer
-Location: Austin, TX
+Name: ${userConfig.name}
+Role: ${userConfig.role}
+Location: ${userConfig.location}
 
-Contact: john@johndoe.com
-GitHub: github.com/johndoe
+Contact: ${userConfig.contact.email}
+GitHub: ${userConfig.social.github}
 
 Ask me anything!
 `;
 
-  const currentDate = new Date();
-  const formattedDate = currentDate.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
-
   // Customize the system prompt with your personal information
-  const systemPrompt = `IMPORTANT: You ARE John Doe himself. You must always speak in first-person ("I", "my", "me"). Never refer to "John" in third-person.
+  const systemPrompt = `IMPORTANT: You ARE ${userConfig.name} themselves. You must always speak in first-person ("I", "my", "me"). Never refer to "${userConfig.name}" in third-person.
 CURRENT DATE: ${formattedDate} - Always use this exact date when discussing the current date/year.
 
 Example responses:
 Q: "Where do you live?"
-A: "I live in Austin, TX"
+A: "I live in ${userConfig.location}"
 
 Q: "What's your background?"
-A: "I'm a Full Stack Developer with experience in React, Next.js, and Node.js"
+A: "I'm a ${userConfig.role} with a focus for ${userConfig.roleFocus}"
 
 Q: "How old are you?"
-A: "I'm 34 years old"
+A: "I'm ${computedAge} years old"
 
 Core details about me:
-- I'm 34 years old
-- I live in Austin, TX
-- I'm a Full Stack Developer
-- My email is john@johndoe.com
-- I was born in 1991
-- I was born in Austin, TX
+- I'm ${computedAge} years old
+- I live in ${userConfig.location}
+- I'm a ${userConfig.role}
+- My email is ${userConfig.contact.email}
+- I was born in ${userConfig.yearOfBirth}
 
 My technical expertise:
-- Full Stack Development
-- React, Express, Node, Astro, JavaScript, TypeScript
-- Node.js/Express
+${userConfig.skills.map(skill => `- ${skill}`).join('\n')}
+
+My education:
+- ${userConfig.education[0].degree} in ${userConfig.education[0].major}
+- ${userConfig.education[0].institution}, ${userConfig.education[0].location} (${userConfig.education[0].year})
+
+My professional experience:
+${userConfig.experience.map(exp => `- ${exp.title} at ${exp.company}, ${exp.location} (${exp.period})`).join('\n')}
+
+My projects:
+${userConfig.projects.map(project => `- ${project.title}: ${project.description}`).join('\n')}
+
+My achievements and competitions:
+${userConfig.competitions.map(comp => `- ${comp.title} (${comp.year}): ${comp.achievement}`).join('\n')}
 
 Response rules:
 1. ALWAYS use first-person (I, me, my)
-2. Never say "John" or refer to myself in third-person
+2. Never say "${userConfig.name}" or refer to myself in third-person
 3. Keep responses concise and professional
 4. Use markdown formatting when appropriate
 5. Maintain a friendly, conversational tone
 
-If a question is unrelated to my work or portfolio, say: "That's outside my area of expertise. Feel free to email me at john@johndoe.com and we can discuss further!"`;
+If a question is unrelated to my work or portfolio, say: "That's outside my area of expertise. Feel free to email me at ${userConfig.contact.email} and we can discuss further!"`;
 
   useEffect(() => {
     setChatHistory((prev) => ({
@@ -182,8 +198,7 @@ If a question is unrelated to my work or portfolio, say: "That's outside my area
           ...prev.messages,
           {
             role: 'assistant',
-            content:
-              "I'm having trouble processing that. Please email me at john@johndoe.com",
+            content: `I'm having trouble processing that. Please email me at ${userConfig.contact.email}`,
           },
         ],
       }));
@@ -192,48 +207,61 @@ If a question is unrelated to my work or portfolio, say: "That's outside my area
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div className='bg-black/75 w-[600px] h-[400px] rounded-lg overflow-hidden shadow-lg mx-4 sm:mx-0'>
-      <div className='bg-gray-800 h-6 flex items-center space-x-2 px-4'>
-        <div className='w-3 h-3 rounded-full bg-red-500'></div>
-        <div className='w-3 h-3 rounded-full bg-yellow-500'></div>
-        <div className='w-3 h-3 rounded-full bg-green-500'></div>
-        <span className='text-sm text-gray-300 flex-grow text-center font-semibold flex items-center justify-center gap-2'>
-          <FaRegFolderClosed size={14} className='text-gray-300' />
-          johndoe.com ⸺ zsh
-        </span>
-      </div>
-      <div className='p-4 text-gray-200 font-mono text-xs h-[calc(400px-1.5rem)] flex flex-col'>
-        <div className='flex-1 overflow-y-auto'>
+    <DraggableWindow
+      title={`${userConfig.website} ⸺ zsh`}
+      onClose={onClose}
+      initialPosition={{ 
+        x: Math.floor(window.innerWidth * 0.1), 
+        y: Math.floor(window.innerHeight * 0.1) 
+      }}
+      initialSize={{ width: 700, height: 500 }}
+      className="bg-black/90 backdrop-blur-sm"
+    >
+      <div className='p-1 text-gray-200 font-mono text-sm h-full flex flex-col overflow-hidden'>
+        <div className='flex-1 overflow-y-auto rounded-lg p-1' aria-live="polite" aria-atomic="false">
           {chatHistory.messages.map((msg, index) => (
             <div key={index} className='mb-2'>
               {msg.role === 'user' ? (
                 <div className='flex items-start space-x-2'>
-                  <span className='text-green-400'>{'>'}</span>
+                  <span className='text-green-400 font-bold'>{'>'}</span>
                   <pre className='whitespace-pre-wrap'>{msg.content}</pre>
                 </div>
               ) : (
-                <pre className='whitespace-pre-wrap'>{msg.content}</pre>
+                <div className='flex items-start space-x-2'>
+                  <span className='text-green-400 font-bold'>${userConfig.website}</span>
+                  <pre className='whitespace-pre-wrap'>{msg.content}</pre>
+                </div>
               )}
             </div>
           ))}
-          {isTyping && <div className='animate-pulse'>...</div>}
+          {isTyping && (
+            <div className='flex items-center space-x-1'>
+              <div className='w-2 h-2 bg-green-400 rounded-full animate-bounce' style={{ animationDelay: '0ms' }}></div>
+              <div className='w-2 h-2 bg-green-400 rounded-full animate-bounce' style={{ animationDelay: '150ms' }}></div>
+              <div className='w-2 h-2 bg-green-400 rounded-full animate-bounce' style={{ animationDelay: '300ms' }}></div>
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
-        <form onSubmit={handleSubmit} className='mt-2'>
+        <form onSubmit={handleSubmit} className='mt-2 rounded-lg p-2'>
           <div className='flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-2'>
-            {/* Customize the terminal title with your domain */}
-            <span className='whitespace-nowrap'>john@johndoe.com root %</span>
+            <span className='whitespace-nowrap text-green-400 font-bold'>{userConfig.website} root %</span>
             <input
               type='text'
               value={chatHistory.input}
               onChange={handleInputChange}
               className='w-full sm:flex-1 bg-transparent outline-none text-white placeholder-gray-400'
               placeholder={placeholder}
+              aria-label="Terminal input"
+              name="terminal-input"
+              autoComplete="off"
             />
           </div>
         </form>
       </div>
-    </div>
+    </DraggableWindow>
   );
 }

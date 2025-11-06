@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import LandingPage from '../components/LandingPage.astro';
+import { userConfig } from '../config/index';
 ---
 
 <!-- 
@@ -11,15 +12,14 @@ import LandingPage from '../components/LandingPage.astro';
   - openGraph: Social media sharing metadata
 -->
 <Layout
-  title='John Doe - Full Stack Developer'
-  description='Full Stack Developer based in Austin, TX specializing in React, Node.js, and modern web technologies'
-  canonical='https://johndoe.com'
+  title={userConfig.seo.title}
+  description={userConfig.seo.description}
+  canonical={userConfig.website}
   openGraph={{
-    url: 'https://johndoe.com',
-    title: 'John Doe - Full Stack Developer',
-    description:
-      'Full Stack Developer based in Austin, TX specializing in React, Node.js, and modern web technologies',
-    site_name: 'John Doe',
+    url: userConfig.website,
+    title: userConfig.seo.title,
+    description: userConfig.seo.description,
+    site_name: userConfig.name,
   }}
 >
   <LandingPage />
